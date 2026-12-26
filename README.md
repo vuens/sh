@@ -1,10 +1,9 @@
 # BASH 我的脚本仓库
 
-<img src="bg-triangles.png" alt="bg-triangles" width="320">
+<img src="bg-triangles.svg" alt="bg-triangles" width="320">
 
-低多边形背景图：[矢量原图 bg-triangles.svg](bg-triangles.svg)（可无限放大）。
-README 里用 PNG 展示：它不带透明通道，各平台（含 GitHub 暗色主题）都不会给图片垫白底；
-`bg-triangles.webp` 仍留在仓库里，需要用 webp 的场合可以拿。
+低多边形矢量背景图，点开可看原图（可无限放大）。
+文件已清掉 Illustrator 导出的 DOCTYPE / ENTITY / 空壳 foreignObject，两端都能正常当图片渲染。
 
 [一键换源](https://linuxmirrors.cn/use/)
 
