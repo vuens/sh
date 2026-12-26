@@ -23,7 +23,9 @@ curl -sSL https://gitee.com/vuens/sh/raw/main/gg2fa.sh -o gg2fa.sh
 - 更改主机名，方便记忆（已有记录不会重复写）
 - 时区改为上海并配置时间同步（不再依赖已废弃的 ntpdate：systemd 系统用 systemd-timesyncd，
   RHEL/SUSE 用 chrony，Alpine 用 chrony，OpenWrt 走 uci 的 sysntpd，FreeBSD 用 ntpd）
-- 安装配置 Google Authenticator
+- 安装配置 Google Authenticator：**全程中文**。谷歌验证器本体只有英文问答，所以脚本用
+  `-t -d -f -r 3 -R 30 -w 3` 参数非交互生成密钥，再用中文告诉你账号名、密钥、二维码、
+  备用一次性代码，不需要回答任何英文提问
 - 通过 `/etc/ssh/sshd_config.d/99-2fa-google-auth.conf` 启用键盘交互认证（老系统退回改主配置）
 - PAM 用 `nullok`：没配过令牌的用户仍可用密码登录，避免把自己锁在门外
 - 装包失败或系统没有 PAM 时**直接退出，SSH 配置一个字都不动**
@@ -95,6 +97,13 @@ curl -sSL https://raw.githubusercontent.com/vuens/sh/main/gitssh.sh -o gitssh.sh
 
 ## 更新日志
 
+- **2026-12-27（2.3）**
+  - `gg2fa.sh` 全部提示改为中文，包括谷歌验证器的安装环节
+  - 谷歌验证器本体只有英文界面：改为 `-t -d -f -r 3 -R 30 -w 3` 非交互生成密钥，
+    再由脚本用中文输出账号名 / 密钥 / 二维码（有 qrencode 时渲染）/ 备用一次性代码
+  - 装完即生效的安全策略：禁止口令重复使用、每分钟最多 3 次、时间窗口 ±1 周期
+  - `timedatectl` 的英文状态行就地翻成中文（本地时间 / 时区 / 时间同步状态 等）
+  - 只有 `(y/N)` 这类输入标记保留英文，属于惯例写法
 - **2026-12-27（2.2）**
   - `gg2fa.sh` 扩到更多系统：Alpine（apk + OpenRC）、Arch / Manjaro（pacman）、openSUSE（zypper）、FreeBSD（pkg + `service sshd`）
   - 新增系统识别与三级支持标记；OpenWrt / iStoreOS 走 uci 配时区和 NTP，只做基础配置不碰 SSH
