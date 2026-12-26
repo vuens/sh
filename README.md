@@ -1,6 +1,10 @@
 # BASH 我的脚本仓库
 
-<img src="bg-triangles.svg" alt="svg" width="300"> <img src="bg-triangles.webp" alt="webp" width="300">
+<img src="bg-triangles.webp" alt="bg-triangles" width="320">
+
+低多边形背景图：[矢量原图 bg-triangles.svg](bg-triangles.svg)（可无限放大）。
+这里用 webp 展示是因为 Gitee 的 raw 会把 `.svg` 以 `text/plain` 返回，浏览器在 `<img>` 里渲染不出来，
+不是文件坏了；GitHub 那边 svg 可以直接显示。
 
 [一键换源](https://linuxmirrors.cn/use/)
 
@@ -97,6 +101,12 @@ curl -sSL https://raw.githubusercontent.com/vuens/sh/main/gitssh.sh -o gitssh.sh
 
 ## 更新日志
 
+- **2026-12-27（2.4）**
+  - 修 `bg-triangles.svg` 不显示的问题：Gitee raw 把 svg 当 `text/plain` 返回，`<img>` 渲染不了，
+    README 改用 webp 展示，svg 作为矢量原图给出链接
+  - 顺手清理 svg 本身：去掉 Illustrator 导出的 DOCTYPE（内含 8 个 ENTITY 声明 + 外部 DTD）、
+    空壳 `foreignObject`、多余 `switch` 包装和无用命名空间，体积 145852B → 143126B，
+    现在能被各类 Markdown 渲染器 / 图片代理正常接受
 - **2026-12-27（2.3）**
   - `gg2fa.sh` 全部提示改为中文，包括谷歌验证器的安装环节
   - 谷歌验证器本体只有英文界面：改为 `-t -d -f -r 3 -R 30 -w 3` 非交互生成密钥，
