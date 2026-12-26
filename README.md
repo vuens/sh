@@ -17,20 +17,47 @@ curl -sSL https://gitee.com/vuens/sh/raw/main/gg2fa.sh -o gg2fa.sh
 
 [特别鸣谢](https://www.infvie.com/ops-notes/google-authenticator-sshd.html)
 
-一个脚本通吃 Debian / Ubuntu / CentOS / Rocky / Alma，按 `apt` / `dnf` / `yum` 自动选包管理器
-（原 `dg2fa.sh` 已合并进来并删除，老命令请改用 `gg2fa.sh`）。功能：
+一个脚本通吃主流 Linux 与部分小众系统，按 `apt` / `dnf` / `yum` / `apk` / `pacman` / `zypper` / `pkg`
+自动选包管理器（原 `dg2fa.sh` 已合并进来并删除，老命令请改用 `gg2fa.sh`）。功能：
 
 - 更改主机名，方便记忆（已有记录不会重复写）
-- 时区改为上海并配置时间同步（apt 系用 systemd-timesyncd，RHEL 系用 chrony，不再依赖已废弃的 ntpdate）
+- 时区改为上海并配置时间同步（不再依赖已废弃的 ntpdate：systemd 系统用 systemd-timesyncd，
+  RHEL/SUSE 用 chrony，Alpine 用 chrony，OpenWrt 走 uci 的 sysntpd，FreeBSD 用 ntpd）
 - 安装配置 Google Authenticator
 - 通过 `/etc/ssh/sshd_config.d/99-2fa-google-auth.conf` 启用键盘交互认证（老系统退回改主配置）
 - PAM 用 `nullok`：没配过令牌的用户仍可用密码登录，避免把自己锁在门外
+- 装包失败或系统没有 PAM 时**直接退出，SSH 配置一个字都不动**
 - 支持一键卸载并恢复 ssh 配置
+
+### 支持矩阵
+
+| 系统 | 支持级别 | 说明 |
+| --- | --- | --- |
+| Debian / Ubuntu / Armbian / Proxmox / 麒麟统信 | ✅ 完整 | apt，装 `libpam-google-authenticator` |
+| CentOS / Rocky / Alma / Fedora / openEuler / Amazon Linux | ✅ 完整 | dnf / yum，自动带 EPEL |
+| openSUSE / SLES | ✅ 完整 | zypper |
+| Arch / Manjaro | ✅ 完整 | pacman |
+| Alpine | ✅ 完整 | apk，社区源里的 `google-authenticator` |
+| FreeBSD | ✅ 完整 | `pkg install pam_google_authenticator`，`service sshd restart` |
+| OpenWrt / iStoreOS / LEDE | ⚠️ 部分 | 只做主机名 / 时区 / NTP；dropbear 且无 PAM，装不了 2FA |
+| Home Assistant OS | ❌ 不支持 | 根分区只读、无包管理器，SSH 由插件容器提供 |
+| 群晖 DSM / Unraid / TrueNAS / macOS | ❌ 不支持 | 配置由系统接管，手改会被覆盖，只做识别与提示 |
+
+脚本会先打印识别结果和支持级别再动手；不确定当前系统能不能用，先跑 `--check` 看一眼。
 
 ### 使用方法
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/vuens/sh/main/gg2fa.sh -o gg2fa.sh; chmod +x gg2fa.sh; sudo ./gg2fa.sh
+```
+
+也支持非交互参数：
+
+```bash
+sudo bash gg2fa.sh --check      # 只识别系统，不改任何东西
+sudo bash gg2fa.sh --base       # 只做主机名 / 时区 / 时间同步
+sudo bash gg2fa.sh --install    # 直接装并配置 2FA
+sudo bash gg2fa.sh --uninstall  # 卸载并恢复 SSH 配置
 ```
 
 > 装完请**另开一个终端**测试登录，确认能进再关掉当前会话；VPS 控制台 / VNC 留作兜底。
@@ -68,6 +95,12 @@ curl -sSL https://raw.githubusercontent.com/vuens/sh/main/gitssh.sh -o gitssh.sh
 
 ## 更新日志
 
+- **2026-12-27（2.2）**
+  - `gg2fa.sh` 扩到更多系统：Alpine（apk + OpenRC）、Arch / Manjaro（pacman）、openSUSE（zypper）、FreeBSD（pkg + `service sshd`）
+  - 新增系统识别与三级支持标记；OpenWrt / iStoreOS 走 uci 配时区和 NTP，只做基础配置不碰 SSH
+  - Home Assistant OS / 群晖 DSM / Unraid / TrueNAS / macOS 识别后明确说明原因和替代方案，不改任何配置
+  - 装包前先检查 `/etc/pam.d/sshd` 与 `sshd_config`，缺失就退出，避免在半残环境里把 SSH 改坏
+  - 新增 `--check` / `--base` / `--install` / `--uninstall` 非交互参数
 - **2026-12-27（2.1）**
   - `dg2fa.sh` 并入 `gg2fa.sh`，只保留一个通用脚本；README 同步改成单脚本说明
 - **2026-12-27（2.0）**
