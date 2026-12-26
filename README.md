@@ -1,9 +1,10 @@
 # BASH 我的脚本仓库
 
-<img src="bg-triangles.webp" alt="bg-triangles" width="320">
+<img src="bg-triangles.png" alt="bg-triangles" width="320">
 
 低多边形背景图：[矢量原图 bg-triangles.svg](bg-triangles.svg)（可无限放大）。
-README 里用 webp 展示是为了加载快、各平台渲染稳定；svg 本身也已清理干净，点开可在浏览器直接看图。
+README 里用 PNG 展示：它不带透明通道，各平台（含 GitHub 暗色主题）都不会给图片垫白底；
+`bg-triangles.webp` 仍留在仓库里，需要用 webp 的场合可以拿。
 
 [一键换源](https://linuxmirrors.cn/use/)
 
@@ -100,6 +101,10 @@ curl -sSL https://raw.githubusercontent.com/vuens/sh/main/gitssh.sh -o gitssh.sh
 
 ## 更新日志
 
+- **2026-12-27（2.5）**
+  - 修 GitHub 上背景图露白边：`bg-triangles.webp` 带 ALPH 透明通道，不同渲染器对透明图处理不一致
+    （有的会垫白底），看着就像白边；改用无透明通道的 `bg-triangles.png`（960×540，24 位，529KB）
+  - PNG 由清理后的 `bg-triangles.svg` 渲染而来，画面与原图一致、四边满幅
 - **2026-12-27（2.4）**
   - 修 `bg-triangles.svg` 不显示：根因是 Illustrator 导出的 svg 自带 DOCTYPE（8 个 ENTITY 声明 + 外部 DTD），
     被 Gitee 按纯文本嗅探、`<img>` 里渲染成裂图
