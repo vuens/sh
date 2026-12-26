@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# gg2fa.sh —— 通用 Linux：给 SSH 登录加 Google 二次验证（TOTP）
-# 版本 2.0.0（2026-12-27）
-# 相比 1.0：
+# gg2fa.sh —— Linux：给 SSH 登录加 Google 二次验证（TOTP）
+# 版本 2.1.0（2026-12-27）
+# 说明：原 dg2fa.sh（Debian 专用）已合并进本脚本，一套逻辑适配 Debian / Ubuntu / CentOS / Rocky / Alma 等
+#       apt 系用 systemd-timesyncd，RHEL 系用 chrony，不再依赖已废弃的 ntpdate。
+# 安全要点：
 #   1. 先查 root；包管理器按 apt / dnf / yum 自动选择
-#   2. 不再依赖 ntpdate（Debian 12、RHEL 8 起已移除）：apt 系用 systemd-timesyncd，RHEL 系用 chrony
-#   3. 清掉老版本用 crontab 每小时跑 ntpdate 的定时任务
-#   4. sshd 改动写 drop-in，改完 sshd -t 校验，失败自动回滚
-#   5. PAM 用 nullok，未配令牌的用户仍可用密码；重复执行幂等
+#   2. sshd 改动写 /etc/ssh/sshd_config.d/ 下的独立文件，改完 sshd -t 校验，失败自动回滚
+#   3. PAM 用 nullok，没配过令牌的用户仍可用密码登录，不会把自己锁在门外
+#   4. 所有改动前自动备份（带时间戳），重复执行幂等
 set -o pipefail
 
 SSHD_CONFIG="/etc/ssh/sshd_config"
@@ -67,10 +68,12 @@ use_dropin() {
 }
 
 install_pkg() {
-    # 安装 libpam-google-authenticator，按实际包管理器走
     case "$PKG" in
         apt)
             apt-get update -y || say "  警告：apt-get update 失败，继续尝试安装"
+            if ! dpkg -s systemd-timesyncd >/dev/null 2>&1; then
+                DEBIAN_FRONTEND=noninteractive apt-get install -y systemd-timesyncd || true
+            fi
             DEBIAN_FRONTEND=noninteractive apt-get install -y libpam-google-authenticator
             ;;
         dnf)
@@ -149,7 +152,7 @@ EOF
         fi
     fi
 
-    # 老版本 gg2fa 会往 crontab 里塞 ntpdate，新系统已无该命令，这里清掉
+    # 老版本 gg2fa/dg2fa 会往 crontab 里塞 ntpdate，新系统已无该命令，这里清掉
     if crontab -l 2>/dev/null | grep -q 'ntpdate'; then
         backup_file /var/spool/cron/root
         (crontab -l 2>/dev/null | grep -v 'ntpdate') | crontab - 2>/dev/null \
@@ -193,6 +196,7 @@ install_2fa() {
     say ""
     say "改写 PAM 配置..."
     backup_file "$PAM_FILE"
+    # 先删掉旧脚本可能留下的同类行，再追加一次，保证幂等
     sed -i '/pam_google_authenticator\.so/d' "$PAM_FILE" 2>/dev/null || true
     printf '%s\n' "$PAM_LINE" >> "$PAM_FILE"
     say "  已写入：$PAM_LINE"
@@ -210,6 +214,7 @@ UsePAM yes
 EOF
         say "  已写入 $SSHD_DROPIN"
     else
+        # 老系统没有 Include：退回改主配置，只动这个开关
         sed -i -E 's/^[#[:space:]]*KbdInteractiveAuthentication[[:space:]]+.*/KbdInteractiveAuthentication yes/' "$SSHD_CONFIG"
         grep -qE '^\s*KbdInteractiveAuthentication\s+yes' "$SSHD_CONFIG" \
             || printf 'KbdInteractiveAuthentication yes\n' >> "$SSHD_CONFIG"

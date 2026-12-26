@@ -8,16 +8,17 @@
 `gitee.com/vuens/sh/raw/main` 就能走国内镜像，例如：
 
 ```bash
-curl -sSL https://gitee.com/vuens/sh/raw/main/dg2fa.sh -o dg2fa.sh
+curl -sSL https://gitee.com/vuens/sh/raw/main/gg2fa.sh -o gg2fa.sh
 ```
 
-脚本都是 root 操作，建议先 `sudo -i` 再执行；改 sshd 的两个脚本都会自动备份、`sshd -t` 校验，校验不过自动回滚。
+脚本都是 root 操作，建议先 `sudo -i` 再执行；改 sshd 的脚本都会自动备份、`sshd -t` 校验，校验不过自动回滚。
 
 ## 1. gg2fa：Linux 系统 ssh 登录加谷歌二次验证
 
 [特别鸣谢](https://www.infvie.com/ops-notes/google-authenticator-sshd.html)
 
-包含 `dg2fa.sh`（Debian / Ubuntu 专用）和 `gg2fa.sh`（多发行版通用）两个脚本。功能：
+一个脚本通吃 Debian / Ubuntu / CentOS / Rocky / Alma，按 `apt` / `dnf` / `yum` 自动选包管理器
+（原 `dg2fa.sh` 已合并进来并删除，老命令请改用 `gg2fa.sh`）。功能：
 
 - 更改主机名，方便记忆（已有记录不会重复写）
 - 时区改为上海并配置时间同步（apt 系用 systemd-timesyncd，RHEL 系用 chrony，不再依赖已废弃的 ntpdate）
@@ -26,17 +27,7 @@ curl -sSL https://gitee.com/vuens/sh/raw/main/dg2fa.sh -o dg2fa.sh
 - PAM 用 `nullok`：没配过令牌的用户仍可用密码登录，避免把自己锁在门外
 - 支持一键卸载并恢复 ssh 配置
 
-### 1.1 dg2fa.sh
-
-在 Debian 系统上实测通过，Ubuntu 理论可用。
-
-```bash
-curl -sSL https://raw.githubusercontent.com/vuens/sh/main/dg2fa.sh -o dg2fa.sh; chmod +x dg2fa.sh; sudo ./dg2fa.sh
-```
-
-### 1.2 gg2fa.sh
-
-兼容 Debian、Ubuntu、CentOS、Rocky、Alma 等主流发行版（按 `apt` / `dnf` / `yum` 自动选包管理器）。
+### 使用方法
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/vuens/sh/main/gg2fa.sh -o gg2fa.sh; chmod +x gg2fa.sh; sudo ./gg2fa.sh
@@ -77,8 +68,10 @@ curl -sSL https://raw.githubusercontent.com/vuens/sh/main/gitssh.sh -o gitssh.sh
 
 ## 更新日志
 
+- **2026-12-27（2.1）**
+  - `dg2fa.sh` 并入 `gg2fa.sh`，只保留一个通用脚本；README 同步改成单脚本说明
 - **2026-12-27（2.0）**
-  - `dg2fa.sh` / `gg2fa.sh`：加 root 检查；sshd 改用 drop-in 配置并在重启前 `sshd -t` 校验、失败自动回滚；PAM 改用 `nullok` 防锁死；重复执行幂等；重启 SSH 兼容 `ssh`/`sshd` 两种服务名
+  - `gg2fa.sh`：加 root 检查；sshd 改用 drop-in 配置并在重启前 `sshd -t` 校验、失败自动回滚；PAM 改用 `nullok` 防锁死；重复执行幂等；重启 SSH 兼容 `ssh`/`sshd` 两种服务名
   - `gg2fa.sh`：去掉已废弃的 ntpdate，改用 systemd-timesyncd / chrony，并清理老版本留下的 crontab ntpdate 任务；包管理器按 apt / dnf / yum 自动判断
   - `bt512.sh`：加备份、一次 sed 不再出现 `##`、python 语法校验与自动回滚、`--restore` 还原、改用 `bt restart`
   - `gitssh.sh`：支持 GitHub / Gitee / 两者；默认 ed25519；不覆盖已有密钥；剪贴板兼容 wl-copy、pbcopy；分别测试连接
